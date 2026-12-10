@@ -27,19 +27,27 @@ def contar_ordenado(caminho: str):
     if atual is not None:
         yield atual, total, transferidas
 
-def top_n(itens, n: int) -> list:
-    """Devolve os n itens (pergunta, quantidade) com as maiores quantidades.
+def oferecer(heap: HeapMinimo, n: int, pergunta: str, quantidade: int) -> None:
+    """Coloca o item no heap se ele estiver entre os n maiores vistos até agora.
 
-    O heap guarda só n itens: o topo é o menor deles, o "porteiro" que
-    decide se um item novo entra.
+    O topo do heap é o menor dos guardados: o "porteiro" que decide se o item entra.
     """
+    if len(heap) < n:
+        heap.inserir((quantidade, pergunta))
+    elif n > 0 and quantidade > heap.topo()[0]:
+        heap.remover_minimo()
+        heap.inserir((quantidade, pergunta))
+
+
+def esvaziar_em_ordem(heap: HeapMinimo) -> list:
+    """Tira tudo do heap e devolve [(pergunta, quantidade)], do maior para o menor."""
+    menores_primeiro = [heap.remover_minimo() for _ in range(len(heap))]
+    return [(pergunta, quantidade) for quantidade, pergunta in reversed(menores_primeiro)]
+
+
+def top_n(itens, n: int) -> list:
+    """Devolve os n itens (pergunta, quantidade) com as maiores quantidades."""
     heap = HeapMinimo()
     for pergunta, quantidade in itens:
-        if len(heap) < n:
-            heap.inserir((quantidade, pergunta))
-        elif n > 0 and quantidade > heap.topo()[0]:
-            heap.remover_minimo()
-            heap.inserir((quantidade, pergunta))
-
-    maiores = [heap.remover_minimo() for _ in range(len(heap))]
-    return [(pergunta, quantidade) for quantidade, pergunta in reversed(maiores)]
+        oferecer(heap, n, pergunta, quantidade)
+    return esvaziar_em_ordem(heap)
